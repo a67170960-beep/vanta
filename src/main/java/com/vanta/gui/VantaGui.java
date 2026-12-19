@@ -28,7 +28,8 @@ public class VantaGui extends GuiScreen {
     private String status = "Insert / ` (~) / F6 — открыть меню";
     private boolean compact;
     public VantaGui(Vanta m){ mod = m; }
-    @Override public void initGui(){ openedAt = System.currentTimeMillis(); }
+    @Override public void initGui(){ openedAt = System.currentTimeMillis(); status = status; }
+    @Override public void onGuiOpened(){ super.onGuiOpened(); try{ org.lwjgl.input.Mouse.setGrabbed(false); }catch(Exception ignored){} }
     @Override public boolean doesGuiPauseGame(){ return false; }
     private float ease(float t){ t = Math.min(1, Math.max(0, t)); return 1 - (float)Math.pow(1-t, 3); }
 
@@ -56,8 +57,11 @@ public class VantaGui extends GuiScreen {
         Minecraft mc = Minecraft.getMinecraft();
         FontRenderer fr = fontRenderer;
         float[] w = win(); float px=w[0], py=w[1]+(1-anim)*10, pw=w[2], ph=w[3];
-        // dim + optional cached blur backdrop
-        GlassRenderer.rect(0,0,width,height, withA(0x04060F, 0.72f*anim));
+        // vanilla dim background first (guarantees an opaque dark backdrop even if our quads state fails)
+        drawDefaultBackground();
+        GlassRenderer.begin2D();
+        // dim + optional cached blur backdrop — opaque enough that the world never shows through panels
+        GlassRenderer.rect(0,0,width,height, withA(0x04060F, 0.88f*anim));
         Module blurM = mod.modules.byId("backdrop_blur");
         boolean useBlur = blurM!=null && blurM.enabled && mod.quality>0;
         if(useBlur) GlassRenderer.captureBlur(width,height,(float)blurM.numVal("Resolution scale",0.5));
@@ -65,14 +69,15 @@ public class VantaGui extends GuiScreen {
         GlStateManager.disableTexture2D();
         if(useBlur) GlassRenderer.drawBlurQuad(px,py,pw,ph,(float)blurM.numVal("Radius",6));
         // main glass window
-        GlassRenderer.rounded(px,py,pw,ph,18, withA(0x050914, .88f));
+        GlassRenderer.rounded(px,py,pw,ph,18, withA(0x050914, 1f));
         GlassRenderer.gradientV(px,py,pw,ph*0.4f, withA(mod.accentB,.16f), 0x00000000);
         GlassRenderer.border(px,py,pw,ph,1, withA(mod.accentA,.5f*anim));
         // separate sidebar panel (overlaps window edge like reference)
         float sbW = pw*0.195f, sbX = px+8, sbY = py+8, sbH = ph-16;
-        GlassRenderer.rounded(sbX,sbY,sbW,sbH,16, withA(0x070B18,.94f));
+        GlassRenderer.rounded(sbX,sbY,sbW,sbH,16, withA(0x070B18,1f));
         GlassRenderer.border(sbX,sbY,sbW,sbH,1, withA(mod.accentA,.45f));
-        GlStateManager.enableTexture2D(); GlStateManager.disableBlend();
+        // (keep blend on for text; texture off is fine for glyphs via font batch — re-enable for text below)
+        GlStateManager.enableTexture2D();
         // star logo (4-point sparkle drawn with rotated squares -> use two diamonds)
         drawStar(sbX+34, sbY+34, 17, mod.accentA);
         fr.drawStringWithShadow("VANTA", sbX+60, sbY+26, 0xFFFFFF);
@@ -97,6 +102,7 @@ public class VantaGui extends GuiScreen {
         drawFpsPill(mc,fr,height);
         drawToasts(px,py,pw,ph,fr);
         if(!status.isEmpty()) fr.drawString(status, (int)(px+18), (int)(py+ph-16), 0xA5F3FC);
+        GlassRenderer.end2D();
         GlStateManager.color(1,1,1,1);
     }
     private int withA(int rgb,float a){ int al=Math.max(0,Math.min(255,(int)(a*255))); return (al<<24)|(rgb&0xFFFFFF); }
@@ -116,7 +122,7 @@ public class VantaGui extends GuiScreen {
         float x0 = px+pw*0.195f+22;
         // search pill
         float sx=x0, sy=py+14, sw=pw*0.42f;
-        GlassRenderer.rounded(sx,sy,sw,34,17, withA(0x0A1226,.82f));
+        GlassRenderer.rounded(sx,sy,sw,34,17, withA(0x0A1226,1f));
         GlassRenderer.border(sx,sy,sw,34,1, searching?mod.accentA:0x33607FA8);
         fr.drawString("⌕", (int)(sx+16), (int)(sy+11), 0x8FB8FF);
         fr.drawString(searching ? (search.isEmpty()?"Search modules…":search+"_") : (search.isEmpty()?"Search modules…":search), (int)(sx+34), (int)(sy+12), (searching||!search.isEmpty())?0xFFFFFF:0x7183A5);
@@ -171,6 +177,7 @@ public class VantaGui extends GuiScreen {
             yy+=cardH+gap;
         }
         if(mods.isEmpty()) fr.drawString("Nothing found. Try another query.", (int)(cx+8), (int)(listY+12), 0x7E93B8);
+        if(maxScroll()>0) fr.drawString("колесо мыши / PgDn — вниз  ("+scroll+"/"+maxScroll()+")", (int)(cx+8), (int)(listY+listH-10), 0x5F7BA3);
     }
 
     private void drawCardIcon(float x,float y,float w,float h,Module m){
@@ -189,7 +196,7 @@ public class VantaGui extends GuiScreen {
     private void drawRightPanel(float px,float py,float pw,float ph,float sbW,FontRenderer fr,int mx,int my){
         float rw = pw*0.30f;
         float rx = px+pw-rw-14, ry = py+62, rh = ph-84;
-        GlassRenderer.rounded(rx,ry,rw,rh,16, withA(0x080F20,.94f));
+        GlassRenderer.rounded(rx,ry,rw,rh,16, withA(0x080F20,1f));
         GlassRenderer.border(rx,ry,rw,rh,1,0x2A4A73);
         // preview "video" area: procedural night sky (aurora grad + stars + hills + square moon + play)
         float imgH = rh*0.34f;
@@ -406,6 +413,8 @@ public class VantaGui extends GuiScreen {
         }
         searching=false;
     }
+    private int maxScroll(){ float[] w=win(); float ph=w[3]; int n=filtered().size(); int rows=(n+1)/2; int content=rows*64; float listH=ph-62-34-14-8; return Math.max(0,(int)(content-listH)); }
+    private int maxSettingsScroll(){ if(selected==null) return 0; float[] w=win(); float ph=w[3]; float rh=ph-84; float imgH=rh*0.34f; float avail=rh-imgH-62-52; int content=selected.settings.size()*26; return Math.max(0,(int)(content-avail)); }
     private void mcClose(){ Minecraft.getMinecraft().displayGuiScreen(null); mod.config.saveCurrent(); }
     private void applyThemeCycle(){
         String[] t={"Cyan Violet","Aurora","Ember","Verdant","Mono"};
@@ -457,8 +466,8 @@ public class VantaGui extends GuiScreen {
         float[] w=win(); float pw=w[2]; float rw=pw*0.30f; float rx=w[0]+pw-rw-14;
         int mx=Mouse.getEventX()*width/Minecraft.getMinecraft().displayWidth;
         int my=height-1-(Mouse.getEventY()*height/Minecraft.getMinecraft().displayHeight);
-        if(mx>=rx&&mx<rx+rw) settingsScroll=Math.max(0,settingsScroll-d/3);
-        else scroll=Math.max(0,scroll-d/3);
+        if(mx>=rx&&mx<rx+rw) settingsScroll=Math.max(0,Math.min(maxSettingsScroll(),settingsScroll-d/3));
+        else scroll=Math.max(0,Math.min(maxScroll(),scroll-d/3));
     }
     @Override protected void keyTyped(char typed,int keyCode) throws IOException {
         if(draggingBind&&bindModule!=null){ draggingBind=false; return; }
@@ -468,6 +477,10 @@ public class VantaGui extends GuiScreen {
             if(typed>=32&&typed!=127) search+=typed;
             return;
         }
+        if(keyCode==Keyboard.KEY_DOWN){ settingsScroll=Math.min(maxSettingsScroll(),settingsScroll+26); return; }
+        if(keyCode==Keyboard.KEY_UP){ settingsScroll=Math.max(0,settingsScroll-26); return; }
+        if(keyCode==Keyboard.KEY_PRIOR){ scroll=Math.max(0,scroll-120); return; }
+        if(keyCode==Keyboard.KEY_NEXT){ scroll=Math.min(maxScroll(),scroll+120); return; }
         if(keyCode==Keyboard.KEY_B&&selected!=null){ draggingBind=true; bindModule=selected; status="Press key for "+selected.name+" (Esc clear) — use Bind in next build"; draggingBind=false; }
         if(keyCode==Keyboard.KEY_ESCAPE) mcClose();
     }

@@ -282,6 +282,7 @@ public class GameEvents {
         double px=mc.player.lastTickPosX+(mc.player.posX-mc.player.lastTickPosX)*e.getPartialTicks();
         double py=mc.player.lastTickPosY+(mc.player.posY-mc.player.lastTickPosY)*e.getPartialTicks();
         double pz=mc.player.lastTickPosZ+(mc.player.posZ-mc.player.lastTickPosZ)*e.getPartialTicks();
+        lastPx=px; lastPy=py; lastPz=pz;
         GL11.glPushMatrix(); GL11.glTranslated(-px,-py,-pz);
         GL11.glEnable(GL11.GL_BLEND); GL11.glDisable(GL11.GL_TEXTURE_2D); GL11.glDepthMask(false);
         // particles
@@ -308,7 +309,65 @@ public class GameEvents {
             GL11.glColor4f(((col>>16)&255)/255f,((col>>8)&255)/255f,(col&255)/255f,0.8f);
             GL11.glBegin(GL11.GL_LINE_STRIP); for(float[] f:swingTrail) GL11.glVertex3f(f[0],f[1],f[2]); GL11.glEnd();
         }
+
+        // ===== ESP / tracers / nametags (real 3D world rendering, GL_LINE boxes) =====
+        Module espM = mod.modules.byId("esp_boxes");
+        Module trM = mod.modules.byId("tracers");
+        Module ntM = mod.modules.byId("nametags");
+        if((espM!=null&&espM.enabled)||(trM!=null&&trM.enabled)||(ntM!=null&&ntM.enabled)){
+            GL11.glEnable(GL11.GL_BLEND); GL11.glDisable(GL11.GL_TEXTURE_2D); GL11.glDepthMask(false);
+            GL11.glDisable(GL11.GL_CULL_FACE);
+            java.util.List<net.minecraft.entity.Entity> ents = mc.world.loadedEntityList;
+            for(net.minecraft.entity.Entity e : ents){
+                if(e==mc.player) continue;
+                double dx=e.posX-px, dy=e.posY-py, dz=e.posZ-pz;
+                double dist=Math.sqrt(dx*dx+dy*dy+dz*dz);
+                boolean isPlayer = e instanceof net.minecraft.entity.player.EntityPlayer;
+                boolean isMob = e instanceof net.minecraft.entity.EntityLivingBase;
+                if(!isPlayer && !isMob) continue;
+                if(isPlayer){
+                    int col = (espM!=null? espM.colorVal("Player color",0xFF6B6B):0xFF6B6B);
+                    if(espM!=null&&espM.enabled){
+                        GL11.glColor4f(((col>>16)&255)/255f,((col>>8)&255)/255f,(col&255)/255f,0.95f);
+                        drawBox(e.posX-e.width/2, e.posY, e.posZ-e.width/2, e.posX+e.width/2, e.posY+e.height, e.posZ+e.width/2);
+                    }
+                    if(trM!=null&&trM.enabled){
+                        int tc = trM.colorVal("Color",0x38BDF8);
+                        GL11.glColor4f(((tc>>16)&255)/255f,((tc>>8)&255)/255f,(tc&255)/255f,0.85f);
+                        GL11.glBegin(GL11.GL_LINES);
+                        GL11.glVertex3f(0,0,0);
+                        GL11.glVertex3f(e.posX-px, (e.posY-py)+e.height/2, e.posZ-pz);
+                        GL11.glEnd();
+                    }
+                    if(ntM!=null&&ntM.enabled){
+                        int nc = ntM.colorVal("Color",0xFFFFFF);
+                        GL11.glColor4f(((nc>>16)&255)/255f,((nc>>8)&255)/255f,(nc&255)/255f,1f);
+                        // small floating marker quad above head (billboard-ish flat quad facing camera approx via Y-rotation handled by push below)
+                        GL11.glPushMatrix();
+                        GL11.glTranslated(e.posX-px, e.posY+e.height+0.6, e.posZ-pz);
+                        GL11.glRotatef(-mc.player.rotationYaw,0,1,0);
+                        GL11.glBegin(GL11.GL_QUADS);
+                        GL11.glVertex3f(-0.5,0,-0.01); GL11.glVertex3f(0.5,0,-0.01); GL11.glVertex3f(0.5,0.18,-0.01); GL11.glVertex3f(-0.5,0.18,-0.01);
+                        GL11.glEnd();
+                        GL11.glPopMatrix();
+                    }
+                }
+            }
+            GL11.glEnable(GL11.GL_CULL_FACE);
+            GL11.glDepthMask(true); GL11.glEnable(GL11.GL_TEXTURE_2D);
+        }
+
         GL11.glDepthMask(true); GL11.glEnable(GL11.GL_TEXTURE_2D); GL11.glDisable(GL11.GL_BLEND);
         GL11.glPopMatrix(); GL11.glColor4f(1,1,1,1);
     }
+
+    private void drawBox(double x0,double y0,double z0,double x1,double y1,double z1){
+        GL11.glBegin(GL11.GL_LINES);
+        // bottom + top rectangles and verticals
+        double[][] v={{x0,y0,z0},{x1,y0,z0},{x1,y0,z1},{x0,y0,z1},{x0,y1,z0},{x1,y1,z0},{x1,y1,z1},{x0,y1,z1}};
+        int[][] e={{0,1},{1,2},{2,3},{3,0},{4,5},{5,6},{6,7},{7,4},{0,4},{1,5},{2,6},{3,7}};
+        for(int[] ed:e){ GL11.glVertex3d(v[ed[0]][0]-lastPx,v[ed[0]][1]-lastPy,v[ed[0]][2]-lastPz); GL11.glVertex3d(v[ed[1]][0]-lastPx,v[ed[1]][1]-lastPy,v[ed[1]][2]-lastPz); }
+        GL11.glEnd();
+    }
+    private double lastPx,lastPy,lastPz;
 }

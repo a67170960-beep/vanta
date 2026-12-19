@@ -91,6 +91,23 @@ public class GlassRenderer {
         GL11.glBindTexture(GL11.GL_TEXTURE_2D,-1);
     }
 
+    // ---- GUI 2D state: called every frame at GUI open. Vanilla pushes its own state for GuiScreen,
+    // but our quads are drawn with raw GL11 — must force a sane 2D pipeline or panels vanish under 3D state. ----
+    public static void begin2D(){
+        net.minecraft.client.renderer.GlStateManager.enableBlend();
+        net.minecraft.client.renderer.GlStateManager.tryBlendFuncSeparate(770,771,1,0);
+        net.minecraft.client.renderer.GlStateManager.disableTexture2D();
+        net.minecraft.client.renderer.GlStateManager.depthMask(false);
+        net.minecraft.client.renderer.GlStateManager.disableLighting();
+        net.minecraft.client.renderer.GlStateManager.disableCull();
+        GL11.glColor4f(1,1,1,1);
+    }
+    public static void end2D(){
+        net.minecraft.client.renderer.GlStateManager.depthMask(true);
+        net.minecraft.client.renderer.GlStateManager.enableLighting();
+        net.minecraft.client.renderer.GlStateManager.enableCull();
+        GL11.glColor4f(1,1,1,1);
+    }
     // ---- 2D helpers (no allocation in loop beyond primitives) ----
     public static void rect(float x,float y,float w,float h,int argb){
         float a=((argb>>>24)&255)/255f, r=((argb>>16)&255)/255f, g=((argb>>8)&255)/255f, b=(argb&255)/255f;

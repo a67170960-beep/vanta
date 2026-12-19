@@ -26,6 +26,13 @@ public class ModuleRegistry {
         cross.num("Gap",3,0,12,1); cross.num("Length",6,2,20,1); cross.num("Thickness",2,1,6,1); cross.bool("Center dot",true); cross.color("Color",0xFFFFFF); cross.bool("Outline",true);
         Module fb=m("fullbright","Fullbright","Client gamma boost for dark areas. Visual only, server-encoded brightness unchanged.",Category.VISUAL,"SUN","Gamma slider");
         fb.num("Gamma",10,1,20,1); fb.enabled=false;
+        Module esp=m("esp_boxes","ESP Boxes","3D boxes around nearby players (visual only, through walls off).",Category.VISUAL,"ESP","Player boxes");
+        esp.color("Player color",0xFF6B6B); esp.bool("Through walls",false); esp.num("Max distance",64,16,256,8);
+        Module tr=m("tracers","Tracers","Lines from screen centre to nearby players.",Category.VISUAL,"TR","Lines to players");
+        tr.color("Color",0x38BDF8); tr.num("Max distance",64,16,256,8);
+        Module nt=m("nametags","Nametags","Floating marker above nearby players' heads.",Category.VISUAL,"TAG","Head markers");
+        nt.color("Color",0xFFFFFF);
+
         Module zoom=m("smooth_zoom","Smooth Zoom","Hold-to-zoom with smooth FOV easing. Key is configurable in controls.",Category.VISUAL,"ZOOM","Zoom lens");
         zoom.num("Zoom factor",4,1.5,12,0.5); zoom.num("Smoothness",0.18,0.02,0.6,0.02); zoom.num("Hold threshold",0.12,0.02,0.5,0.02);
         Module amb=m("world_ambience","World Ambience","Time-of-day tint and fog colour easing for mood.",Category.VISUAL,"AMB","Ambience swatches");
