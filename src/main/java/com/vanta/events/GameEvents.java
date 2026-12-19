@@ -155,7 +155,8 @@ public class GameEvents {
                 try{
                     File dir=new File(mc.gameDir,"screenshots");
                     String name="vanta-"+System.currentTimeMillis()+".png";
-                    net.minecraft.util.ScreenShotHelper.saveScreenshot(mc.gameDir, mc.displayWidth, mc.displayHeight, mc.getFramebuffer().framebufferTexture);
+                    // 1.12.2 signature: saveScreenshot(File dir, String name, int w, int h, Framebuffer buffer)
+                    net.minecraft.util.ScreenShotHelper.saveScreenshot(mc.gameDir, (String)null, mc.displayWidth, mc.displayHeight, mc.getFramebuffer());
                     mod.notifications.push("Screenshot Studio","Saved to screenshots/");
                     shot.enabled=false; // one-shot action
                 }catch(Exception ex){ mod.notifications.push("Screenshot failed", String.valueOf(ex.getMessage())); }
@@ -217,15 +218,14 @@ public class GameEvents {
     private final Deque<Long> clickTimesL=new ArrayDeque<Long>(), clickTimesR=new ArrayDeque<Long>();
 
     @SubscribeEvent public void keyInput(net.minecraftforge.fml.common.gameevent.InputEvent.KeyInputEvent e){
-        // toggles bound modules on press edge
-        while(Keyboard.next()){
-            if(!Keyboard.getEventKeyState()) continue;
-            int k=Keyboard.getEventKey();
-            Minecraft mc=Minecraft.getMinecraft();
-            if(mc.currentScreen!=null) continue;
-            for(Module m: mod.modules.all()){
-                if(m.keybind==k){ m.toggle(); mod.config.markDirty(); mod.notifications.push(m.name, m.enabled?"ON":"OFF"); }
-            }
+        // KeyInputEvent fires AFTER Keyboard.next() has already been polled by Forge,
+        // so getEventKey()/getEventKeyState() are valid here, but calling Keyboard.next() again would break input.
+        if(!Keyboard.getEventKeyState()) return;
+        int k = Keyboard.getEventKey();
+        Minecraft mc = Minecraft.getMinecraft();
+        if(mc.currentScreen != null) return;
+        for(Module m : mod.modules.all()){
+            if(m.keybind == k){ m.toggle(); mod.config.markDirty(); mod.notifications.push(m.name, m.enabled ? "ON" : "OFF"); }
         }
     }
     @SubscribeEvent public void overlay(RenderGameOverlayEvent.Post e){

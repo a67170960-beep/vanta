@@ -1,8 +1,15 @@
 buildscript {
-    repositories { mavenCentral(); maven { url = 'https://maven.minecraftforge.net/' }; maven { url = 'https://repo.spongepowered.org/repository/maven-public/' } }
-    dependencies { classpath 'net.minecraftforge.gradle:ForgeGradle:2.3-SNAPSHOT' }
+    repositories {
+        mavenCentral()
+        maven { name = 'forge'; url = 'https://maven.minecraftforge.net/' }
+        maven { name = 'forgeLegacy'; url = 'https://files.minecraftforge.net/maven' }
+        maven { name = 'sponge'; url = 'https://repo.spongepowered.org/repository/maven-public/' }
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:2.3-SNAPSHOT'
+    }
 }
-apply plugin: 'net.minecraftforge'
+apply plugin: 'net.minecraftforge.gradle.forge'
 
 group = 'com.vanta'
 archivesBaseName = 'vanta'
@@ -15,7 +22,6 @@ minecraft {
     version = '1.12.2-14.23.5.2860'
     runDir = 'run'
     mappings = 'stable_39'
-    // Client-only visual mod: no server assets, no obfuscation tricks.
 }
 
 repositories { mavenCentral() }
@@ -34,5 +40,12 @@ processResources {
 
 jar { archiveName = "${archivesBaseName}-${project.version}-${project.minecraft.version}.jar" }
 
-task deobfJar(type: Jar) { from sourceSets.main.output; classifier = 'dev' }
+task deobfJar(type: Jar) {
+    from sourceSets.main.output
+    classifier = 'dev'
+}
 tasks.build.dependsOn deobfJar
+
+// Make `build` self-contained if someone runs it without prior setup:
+// setupDecompWorkspace downloads/decompiles MC 1.12.2 (needs direct internet, incl. Mojang/Forge CDNs).
+tasks.build.dependsOn tasks.getByName('setupDecompWorkspace')

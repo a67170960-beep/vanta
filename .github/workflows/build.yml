@@ -7,6 +7,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Set up Java 8
@@ -14,13 +15,16 @@ jobs:
         with:
           distribution: temurin
           java-version: '8'
-      - name: Set up Gradle
+      - name: Set up Gradle 4.10.3
         uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '4.10.3'
+      - name: Generate wrapper (project ships without wrapper jar)
+        run: gradle wrapper --gradle-version 4.10.3 --distribution-type bin
+      - name: Setup decompiled workspace (1.12.2)
+        run: ./gradlew setupDecompWorkspace --stacktrace
       - name: Build
-        run: |
-          if [ -f ./gradlew ]; then chmod +x ./gradlew; ./gradlew build --stacktrace; else gradle build --stacktrace; fi
+        run: ./gradlew build --stacktrace
       - name: Verify artifact
         run: ls -lh build/libs/*.jar && test -n "$(ls build/libs/*.jar)"
       - uses: actions/upload-artifact@v4
