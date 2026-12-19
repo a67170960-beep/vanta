@@ -318,45 +318,47 @@ public class GameEvents {
             GL11.glEnable(GL11.GL_BLEND); GL11.glDisable(GL11.GL_TEXTURE_2D); GL11.glDepthMask(false);
             GL11.glDisable(GL11.GL_CULL_FACE);
             java.util.List<net.minecraft.entity.Entity> ents = mc.world.loadedEntityList;
-            for(net.minecraft.entity.Entity e : ents){
-                if(e==mc.player) continue;
-                double dx=e.posX-px, dy=e.posY-py, dz=e.posZ-pz;
-                double dist=Math.sqrt(dx*dx+dy*dy+dz*dz);
-                boolean isPlayer = e instanceof net.minecraft.entity.player.EntityPlayer;
-                boolean isMob = e instanceof net.minecraft.entity.EntityLivingBase;
+            for(net.minecraft.entity.Entity ent : ents){
+                if(ent==mc.player) continue;
+                boolean isPlayer = ent instanceof net.minecraft.entity.player.EntityPlayer;
+                boolean isMob = !isPlayer && (ent instanceof net.minecraft.entity.EntityLivingBase);
                 if(!isPlayer && !isMob) continue;
-                if(isPlayer){
-                    int col = (espM!=null? espM.colorVal("Player color",0xFF6B6B):0xFF6B6B);
-                    if(espM!=null&&espM.enabled){
-                        GL11.glColor4f(((col>>16)&255)/255f,((col>>8)&255)/255f,(col&255)/255f,0.95f);
-                        drawBox(e.posX-e.width/2, e.posY, e.posZ-e.width/2, e.posX+e.width/2, e.posY+e.height, e.posZ+e.width/2);
-                    }
-                    if(trM!=null&&trM.enabled){
-                        int tc = trM.colorVal("Color",0x38BDF8);
-                        GL11.glColor4f(((tc>>16)&255)/255f,((tc>>8)&255)/255f,(tc&255)/255f,0.85f);
-                        GL11.glBegin(GL11.GL_LINES);
-                        GL11.glVertex3f(0,0,0);
-                        GL11.glVertex3f(e.posX-px, (e.posY-py)+e.height/2, e.posZ-pz);
-                        GL11.glEnd();
-                    }
-                    if(ntM!=null&&ntM.enabled){
-                        int nc = ntM.colorVal("Color",0xFFFFFF);
-                        GL11.glColor4f(((nc>>16)&255)/255f,((nc>>8)&255)/255f,(nc&255)/255f,1f);
-                        // small floating marker quad above head (billboard-ish flat quad facing camera approx via Y-rotation handled by push below)
-                        GL11.glPushMatrix();
-                        GL11.glTranslated(e.posX-px, e.posY+e.height+0.6, e.posZ-pz);
-                        GL11.glRotatef(-mc.player.rotationYaw,0,1,0);
-                        GL11.glBegin(GL11.GL_QUADS);
-                        GL11.glVertex3f(-0.5,0,-0.01); GL11.glVertex3f(0.5,0,-0.01); GL11.glVertex3f(0.5,0.18,-0.01); GL11.glVertex3f(-0.5,0.18,-0.01);
-                        GL11.glEnd();
-                        GL11.glPopMatrix();
-                    }
+                double dx=ent.posX-px, dy=ent.posY-py, dz=ent.posZ-pz;
+                double dist=Math.sqrt(dx*dx+dy*dy+dz*dz);
+                if(dist>256) continue;
+                boolean wantBox = espM!=null&&espM.enabled&&(isPlayer || espM.boolVal("Mobs",true));
+                boolean wantTracer = trM!=null&&trM.enabled&&(isPlayer || trM.boolVal("Mobs",false));
+                boolean wantTag = ntM!=null&&ntM.enabled&&(isPlayer || ntM.boolVal("Mobs",false));
+                if(!wantBox && !wantTracer && !wantTag) continue;
+                if(wantBox){
+                    int col = isPlayer ? espM.colorVal("Player color",0xFF6B6B) : espM.colorVal("Mob color",0xFACC15);
+                    GL11.glColor4f(((col>>16)&255)/255f,((col>>8)&255)/255f,(col&255)/255f,0.95f);
+                    drawBox(ent.posX-ent.width/2, ent.posY, ent.posZ-ent.width/2, ent.posX+ent.width/2, ent.posY+ent.height, ent.posZ+ent.width/2);
+                }
+                if(wantTracer){
+                    int tc = trM.colorVal("Color",0x38BDF8);
+                    if(!isPlayer && trM.settings!=null) tc = espM!=null ? espM.colorVal("Mob color",0xFACC15) : tc;
+                    GL11.glColor4f(((tc>>16)&255)/255f,((tc>>8)&255)/255f,(tc&255)/255f,0.85f);
+                    GL11.glBegin(GL11.GL_LINES);
+                    GL11.glVertex3d(0,0,0);
+                    GL11.glVertex3d(ent.posX-px, (ent.posY-py)+ent.height/2, ent.posZ-pz);
+                    GL11.glEnd();
+                }
+                if(wantTag){
+                    int nc = ntM.colorVal("Color",0xFFFFFF);
+                    GL11.glColor4f(((nc>>16)&255)/255f,((nc>>8)&255)/255f,(nc&255)/255f,1f);
+                    GL11.glPushMatrix();
+                    GL11.glTranslated(ent.posX-px, ent.posY+ent.height+0.6, ent.posZ-pz);
+                    GL11.glRotatef(-mc.player.rotationYaw,0,1,0);
+                    GL11.glBegin(GL11.GL_QUADS);
+                    GL11.glVertex3f(-0.5f,0,-0.01f); GL11.glVertex3f(0.5f,0,-0.01f); GL11.glVertex3f(0.5f,0.18f,-0.01f); GL11.glVertex3f(-0.5f,0.18f,-0.01f);
+                    GL11.glEnd();
+                    GL11.glPopMatrix();
                 }
             }
             GL11.glEnable(GL11.GL_CULL_FACE);
             GL11.glDepthMask(true); GL11.glEnable(GL11.GL_TEXTURE_2D);
         }
-
         GL11.glDepthMask(true); GL11.glEnable(GL11.GL_TEXTURE_2D); GL11.glDisable(GL11.GL_BLEND);
         GL11.glPopMatrix(); GL11.glColor4f(1,1,1,1);
     }

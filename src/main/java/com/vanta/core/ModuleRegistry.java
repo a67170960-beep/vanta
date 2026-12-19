@@ -27,11 +27,11 @@ public class ModuleRegistry {
         Module fb=m("fullbright","Fullbright","Client gamma boost for dark areas. Visual only, server-encoded brightness unchanged.",Category.VISUAL,"SUN","Gamma slider");
         fb.num("Gamma",10,1,20,1); fb.enabled=false;
         Module esp=m("esp_boxes","ESP Boxes","3D boxes around nearby players (visual only, through walls off).",Category.VISUAL,"ESP","Player boxes");
-        esp.color("Player color",0xFF6B6B); esp.bool("Through walls",false); esp.num("Max distance",64,16,256,8);
+        esp.color("Player color",0xFF6B6B); esp.color("Mob color",0xFACC15); esp.bool("Mobs",true); esp.bool("Through walls",false); esp.num("Max distance",64,16,256,8);
         Module tr=m("tracers","Tracers","Lines from screen centre to nearby players.",Category.VISUAL,"TR","Lines to players");
-        tr.color("Color",0x38BDF8); tr.num("Max distance",64,16,256,8);
+        tr.color("Color",0x38BDF8); tr.bool("Mobs",false); tr.num("Max distance",64,16,256,8);
         Module nt=m("nametags","Nametags","Floating marker above nearby players' heads.",Category.VISUAL,"TAG","Head markers");
-        nt.color("Color",0xFFFFFF);
+        nt.color("Color",0xFFFFFF); nt.bool("Mobs",false);
 
         Module zoom=m("smooth_zoom","Smooth Zoom","Hold-to-zoom with smooth FOV easing. Key is configurable in controls.",Category.VISUAL,"ZOOM","Zoom lens");
         zoom.num("Zoom factor",4,1.5,12,0.5); zoom.num("Smoothness",0.18,0.02,0.6,0.02); zoom.num("Hold threshold",0.12,0.02,0.5,0.02);

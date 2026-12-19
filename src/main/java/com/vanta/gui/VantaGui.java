@@ -28,8 +28,7 @@ public class VantaGui extends GuiScreen {
     private String status = "Insert / ` (~) / F6 — открыть меню";
     private boolean compact;
     public VantaGui(Vanta m){ mod = m; }
-    @Override public void initGui(){ openedAt = System.currentTimeMillis(); status = status; }
-    @Override public void onGuiOpened(){ super.onGuiOpened(); try{ org.lwjgl.input.Mouse.setGrabbed(false); }catch(Exception ignored){} }
+    @Override public void initGui(){ openedAt = System.currentTimeMillis(); try{ org.lwjgl.input.Mouse.setGrabbed(false); }catch(Exception ignored){} }
     @Override public boolean doesGuiPauseGame(){ return false; }
     private float ease(float t){ t = Math.min(1, Math.max(0, t)); return 1 - (float)Math.pow(1-t, 3); }
 
