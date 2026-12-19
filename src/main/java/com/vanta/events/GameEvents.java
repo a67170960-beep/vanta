@@ -64,10 +64,9 @@ public class GameEvents {
         Minecraft mc=Minecraft.getMinecraft();
         mod.config.maybeAutosave();
         mod.notifications.tickPrune();
-        // Right Shift opens GUI
-        if(Keyboard.isKeyDown(Keyboard.KEY_RSHIFT) && mc.currentScreen==null && mc.player!=null){
-            if(!openLatch){ openLatch=true; mc.displayGuiScreen(new VantaGui(mod)); }
-        } else if(!Keyboard.isKeyDown(Keyboard.KEY_RSHIFT)) openLatch=false;
+        // GUI opens from KeyInputEvent below (Insert / ` / F6) — see keyInput().
+        // A tick poll on KEY_RSHIFT is unreliable on touch/Android (Pojav): screen keyboards
+        // often never report RSHIFT as down, so the menu 'never opens'.
         // module keybinds
         Module[] all = mod.modules.all().toArray(new Module[0]);
         for(Module m: all){
@@ -224,6 +223,12 @@ public class GameEvents {
         int k = Keyboard.getEventKey();
         Minecraft mc = Minecraft.getMinecraft();
         if(mc.currentScreen != null) return;
+        // Main GUI keys: Insert, GRAVE (` / ~) and F6 — all three work on Pojav screen keyboards.
+        // (GRAVE is the `~ key present on almost every on-screen keyboard.)
+        if(k==Keyboard.KEY_INSERT || k==Keyboard.KEY_GRAVE || k==Keyboard.KEY_F6){
+            if(mc.player!=null) mc.displayGuiScreen(new VantaGui(mod));
+            return;
+        }
         for(Module m : mod.modules.all()){
             if(m.keybind == k){ m.toggle(); mod.config.markDirty(); mod.notifications.push(m.name, m.enabled ? "ON" : "OFF"); }
         }

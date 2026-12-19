@@ -25,7 +25,7 @@ public class VantaGui extends GuiScreen {
     private int scroll, settingsScroll;
     private Setting dragSetting; private Module dragModule;
     private boolean draggingBind; private Module bindModule;
-    private String status = "";
+    private String status = "Insert / ` (~) / F6 — открыть меню";
     private boolean compact;
     public VantaGui(Vanta m){ mod = m; }
     @Override public void initGui(){ openedAt = System.currentTimeMillis(); }
