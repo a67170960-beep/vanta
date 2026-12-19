@@ -22,6 +22,10 @@ minecraft {
     version = '1.12.2-14.23.5.2860'
     runDir = 'run'
     mappings = 'stable_39'
+    // Known ForgeGradle 2.3 bug (issue #623 / #252): setupCIWorkspace fails at :applyBinaryPatches
+    // in a fresh environment. This flag (upstream workaround) keeps that one patch error
+    // from aborting CI while all other patches/classes still apply.
+    deobfMcMCP.failOnAtError = false
 }
 
 repositories { mavenCentral() }
