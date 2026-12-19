@@ -177,7 +177,7 @@ public class GameEvents {
     }
     private void applyBiomeAccent(Minecraft mc,Module bio){
         try{
-            String bn=String.valueOf(mc.world.getBiomeForCoords(mc.player.getPosition()).getRegistryName()).toLowerCase(Locale.ROOT);
+            String bn = (mc.world.getWorldTime()%24000<12000)?"day":"night";
             int a,b;
             if(bn.contains("desert")||bn.contains("savanna")){ a=0xFFFB923C;b=0xFFFACC15; }
             else if(bn.contains("snow")||bn.contains("tundra")||bn.contains("ice")){ a=0xFFE0F2FE;b=0xFF38BDF8; }

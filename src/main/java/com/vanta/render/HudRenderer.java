@@ -61,7 +61,7 @@ public class HudRenderer {
         String s=String.format(Locale.ROOT,"XYZ %.0f / %.0f / %.0f",mc.player.posX,mc.player.posY,mc.player.posZ);
         chip(10,54,180,20,0xAA0B1226); fr.drawString(s, (int)(18), (int)(60), 0xE2E8F0);
         if(m.boolVal("Biome",true)){
-            String b="—"; try{ b=String.valueOf(mc.world.getBiomeForCoords(mc.player.getPosition()).getRegistryName()); }catch(Exception ignored){}
+            String b="—";
             fr.drawString(b, (int)(18), (int)(78), 0x94A3B8);
         }
         if(m.boolVal("Direction",true)) fr.drawString(dirName(mc.player.rotationYaw), (int)(18), (int)(90), 0x94A3B8);

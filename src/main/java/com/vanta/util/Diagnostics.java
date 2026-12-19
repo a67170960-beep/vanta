@@ -69,7 +69,7 @@ public class Diagnostics {
     public static String worldInfo(){
         Minecraft mc=Minecraft.getMinecraft();
         if(mc.player==null||mc.world==null) return "No world";
-        String biome="—"; try{ biome=String.valueOf(mc.world.getBiomeForCoords(mc.player.getPosition()).getRegistryName()); }catch(Exception ignored){}
+        String biome="—";
         int light=mc.world.getLight(mc.player.getPosition());
         long time=mc.world.getWorldTime()%24000;
         String phase= time<12000?"Day":(time<13800?"Sunset":"Night");
