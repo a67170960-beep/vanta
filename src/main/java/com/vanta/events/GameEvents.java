@@ -258,17 +258,19 @@ public class GameEvents {
         else if(st.getItem() instanceof ItemPotion||st.getItem()==Items.POTION) potionsUsed++;
         else if(st.getItem()==Items.POTION) potionsUsed++;
     }
-    @SubscribeEvent public void fog(RenderFogEvent e){
+    // 1.12.2 API: fog COLOUR lives on EntityViewRenderEvent.FogColors (setRed/setGreen/setBlue),
+    // while RenderFogEvent only describes fog shape/density. Using the wrong one does not compile.
+    @SubscribeEvent public void fogColors(EntityViewRenderEvent.FogColors e){
         Module amb=mod.modules.byId("world_ambience");
         Module aur=mod.modules.byId("aurora_sky");
         if((amb==null||!amb.enabled)&&(aur==null||!aur.enabled)) return;
-        // subtle mood tint via fog density/color scaled by quality
-        float dens = amb!=null? (float)amb.numVal("Fog density",0.6):0;
-        if(mod.quality==2||mod.quality==1){
-            int col= aur!=null&&aur.enabled? aur.colorVal("Color A",0x38BDF8): amb.colorVal("Fog tint",0x8FB8FF);
-            float k=(amb!=null?dens:0.4f)*0.15f*Vanta.autoQualityScale;
-            e.setFogColor( lerpF(e.getFogRed(),(col>>16&255)/255f,k), lerpF(e.getFogGreen(),(col>>8&255)/255f,k), lerpF(e.getFogBlue(),(col&255)/255f,k) );
-        }
+        if(mod.quality==0) return; // Performance mode: no fog tinting cost
+        float dens = amb!=null? (float)amb.numVal("Fog density",0.6):0.4f;
+        int col = (aur!=null&&aur.enabled)? aur.colorVal("Color A",0x38BDF8) : amb.colorVal("Fog tint",0x8FB8FF);
+        float k = dens*0.15f*Vanta.autoQualityScale;
+        e.setRed(  lerpF(e.getRed(),  (col>>16&255)/255f, k));
+        e.setGreen(lerpF(e.getGreen(),(col>>8&255)/255f,  k));
+        e.setBlue( lerpF(e.getBlue(), (col&255)/255f,     k));
     }
     private float lerpF(float a,float b,float t){ return a+(b-a)*t; }
     @SubscribeEvent public void worldLast(RenderWorldLastEvent e){

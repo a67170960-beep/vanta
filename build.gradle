@@ -46,6 +46,6 @@ task deobfJar(type: Jar) {
 }
 tasks.build.dependsOn deobfJar
 
-// Make `build` self-contained if someone runs it without prior setup:
-// setupDecompWorkspace downloads/decompiles MC 1.12.2 (needs direct internet, incl. Mojang/Forge CDNs).
-tasks.build.dependsOn tasks.getByName('setupDecompWorkspace')
+// NOTE: no dependency on setupDecompWorkspace here — CI uses setupCIWorkspace (below in workflow),
+// which skips Minecraft decompilation (faster, and avoids fernflower/artifact failures on headless runners).
+// Locally, run `./gradlew setupDecompWorkspace` once before `build` if you want the dev workspace.

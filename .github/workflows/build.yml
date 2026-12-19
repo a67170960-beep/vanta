@@ -21,8 +21,10 @@ jobs:
           gradle-version: '4.10.3'
       - name: Generate wrapper (project ships without wrapper jar)
         run: gradle wrapper --gradle-version 4.10.3 --distribution-type bin
-      - name: Setup decompiled workspace (1.12.2)
-        run: ./gradlew setupDecompWorkspace --stacktrace
+      - name: Setup CI workspace (1.12.2, no decompile)
+        # setupDecompWorkspace is heavy/fragile on CI (fernflower + big downloads).
+        # setupCIWorkspace fetches the deobfuscated MC+Forge jars needed just to compile.
+        run: ./gradlew setupCIWorkspace --stacktrace
       - name: Build
         run: ./gradlew build --stacktrace
       - name: Verify artifact

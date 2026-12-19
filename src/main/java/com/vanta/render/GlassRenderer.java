@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ScaledResolution;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL20;
+import org.lwjgl.opengl.GL30;
 import java.nio.FloatBuffer;
 import java.nio.ByteBuffer;
 public class GlassRenderer {
@@ -46,18 +47,19 @@ public class GlassRenderer {
         int tw=Math.max(2,(int)(w*scale)), th=Math.max(2,(int)(h*scale));
         try{
             if(fbo==-1 || tw!=fboW || th!=fboH){
-                if(fbo!=-1){ GL11.glDeleteFramebuffers(fbo); if(fboTex!=-1) GL11.glDeleteTextures(fboTex); fbo=-1; }
+                // LWJGL2: all FBO entry points live in GL30, not GL11. GL_RGBA8 is a GL30 sized-internal-format constant.
+                if(fbo!=-1){ GL30.glDeleteFramebuffers(fbo); if(fboTex!=-1) GL11.glDeleteTextures(fboTex); fbo=-1; }
                 fboTex=GL11.glGenTextures(); GL11.glBindTexture(GL11.GL_TEXTURE_2D,fboTex);
                 GL11.glTexParameteri(GL11.GL_TEXTURE_2D,GL11.GL_TEXTURE_MIN_FILTER,GL11.GL_LINEAR);
                 GL11.glTexParameteri(GL11.GL_TEXTURE_2D,GL11.GL_TEXTURE_MAG_FILTER,GL11.GL_LINEAR);
                 GL11.glTexParameteri(GL11.GL_TEXTURE_2D,GL11.GL_TEXTURE_WRAP_S,GL11.GL_CLAMP);
                 GL11.glTexParameteri(GL11.GL_TEXTURE_2D,GL11.GL_TEXTURE_WRAP_T,GL11.GL_CLAMP);
-                GL11.glTexImage2D(GL11.GL_TEXTURE_2D,0,GL11.GL_RGBA8,tw,th,0,GL11.GL_RGBA,GL11.GL_UNSIGNED_BYTE,(ByteBuffer)null);
-                fbo=GL11.glGenFramebuffers(); GL11.glBindFramebuffer(GL11.GL_FRAMEBUFFER,fbo);
-                GL11.glFramebufferTexture2D(GL11.GL_FRAMEBUFFER,GL11.GL_COLOR_ATTACHMENT0,GL11.GL_TEXTURE_2D,fboTex,0);
-                int st=GL11.glCheckFramebufferStatus(GL11.GL_FRAMEBUFFER);
-                GL11.glBindFramebuffer(GL11.GL_FRAMEBUFFER,0);
-                if(st!=GL11.GL_FRAMEBUFFER_COMPLETE){ broken=true; return false; }
+                GL11.glTexImage2D(GL11.GL_TEXTURE_2D,0,GL30.GL_RGBA8,tw,th,0,GL11.GL_RGBA,GL11.GL_UNSIGNED_BYTE,(ByteBuffer)null);
+                fbo=GL30.glGenFramebuffers(); GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER,fbo);
+                GL30.glFramebufferTexture2D(GL30.GL_FRAMEBUFFER,GL30.GL_COLOR_ATTACHMENT0,GL11.GL_TEXTURE_2D,fboTex,0);
+                int st=GL30.glCheckFramebufferStatus(GL30.GL_FRAMEBUFFER);
+                GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER,0);
+                if(st!=GL30.GL_FRAMEBUFFER_COMPLETE){ broken=true; return false; }
                 fboW=tw; fboH=th;
             }
             // Same-size blit via copyTexImage is not available for FBO read; use glCopyTexSubImage2D into fboTex after binding FBO read default? Simpler: copy screen into texture directly.
