@@ -1,0 +1,16 @@
+[
+  {
+    "modid": "vanta",
+    "name": "VANTA",
+    "description": "Premium dark liquid-glass visual client for Minecraft 1.12.2. Visual, HUD, PvP-information and utility modules. No automation, no packet manipulation, no anticheat bypass.",
+    "version": "${version}",
+    "mcversion": "${mcversion}",
+    "url": "",
+    "updateJSON": "",
+    "authorList": ["VANTA"],
+    "credits": "Built for Forge 1.12.2 / Java 8 / LWJGL2.",
+    "logoFile": "",
+    "screenshots": [],
+    "dependencies": ["forge"]
+  }
+]
