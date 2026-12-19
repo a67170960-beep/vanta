@@ -41,7 +41,7 @@ public class Diagnostics {
     public static String gameInfo(){
         Minecraft mc=Minecraft.getMinecraft();
         StringBuilder sb=new StringBuilder();
-        sb.append("Java ").append(System.getProperty("java.version")).append(" · MC ").append(mc.version).append(" · VANTA 1.0.0");
+        sb.append("Java ").append(System.getProperty("java.version")).append(" · MC ").append("1.12.2").append(" · VANTA 1.0.0");
         try{ sb.append(" · mods: ").append(net.minecraftforge.fml.common.Loader.instance().getModList().size()); }catch(Exception ignored){}
         sb.append(" · uptime ").append((System.currentTimeMillis()-modStart)/1000).append("s");
         return sb.toString();
@@ -69,7 +69,7 @@ public class Diagnostics {
     public static String worldInfo(){
         Minecraft mc=Minecraft.getMinecraft();
         if(mc.player==null||mc.world==null) return "No world";
-        String biome="—"; try{ biome=mc.world.getBiomeForCoords(mc.player.getPosition()).getBiomeName(); }catch(Exception ignored){}
+        String biome="—"; try{ biome=String.valueOf(mc.world.getBiomeForCoords(mc.player.getPosition()).getRegistryName()); }catch(Exception ignored){}
         int light=mc.world.getLight(mc.player.getPosition());
         long time=mc.world.getWorldTime()%24000;
         String phase= time<12000?"Day":(time<13800?"Sunset":"Night");

@@ -28,7 +28,7 @@ public class GameEvents {
     public static int cpsL = 0, cpsR = 0;
     public static int foodUsed = 0, potionsUsed = 0;
     public static int deaths = 0;
-    public static final List<String> journal = new ArrayList<String>();
+    public static final Deque<String> journal = new ArrayDeque<String>();
     public static final List<String> replayMarkers = new ArrayList<String>();
     public static final List<String> clipboardHistory = new ArrayList<String>();
     private static final float[] fpsHist = new float[48]; private static int fpsIdx;
@@ -125,7 +125,7 @@ public class GameEvents {
         // Swing trail points when swinging
         Module sw=mod.modules.byId("swing_studio");
         if(sw!=null&&sw.enabled&&mc.player.getSwingProgress(1f)>0&&mc.player.getSwingProgress(1f)<1){
-            swingTrail.addLast(new float[]{(float)mc.player.posX,(float)mc.player.posY+1.4,(float)mc.player.posZ});
+            swingTrail.addLast(new float[]{(float)mc.player.posX,(float)(mc.player.posY+1.4),(float)mc.player.posZ});
             while(swingTrail.size()>24) swingTrail.removeFirst();
         } else if(!swingTrail.isEmpty()) swingTrail.removeFirst();
         // Performance advisor + auto quality
@@ -167,7 +167,7 @@ public class GameEvents {
         if(replay!=null){
             boolean cur=replay.enabled, prev=prevEnabled.getOrDefault("replay_marker",false);
             if(cur&&!prev&&mc.player!=null){
-                String mk=String.format(Locale.ROOT,"Marker %.0f,%.0f,%.0f @%s",mc.player.posX,mc.player.posY,mc.player.posZ,new java.text.Date());
+                String mk="Marker "+mc.player.posX+","+mc.player.posY+","+mc.player.posZ+" @"+new java.util.Date();
                 replayMarkers.add(mk); while(replayMarkers.size()>replay.numVal("Max markers",32)) replayMarkers.remove(0);
                 mod.notifications.push("Replay Marker","Saved marker");
                 replay.enabled=false;
@@ -177,7 +177,7 @@ public class GameEvents {
     }
     private void applyBiomeAccent(Minecraft mc,Module bio){
         try{
-            String bn=mc.world.getBiomeForCoords(mc.player.getPosition()).getBiomeName().toLowerCase(Locale.ROOT);
+            String bn=String.valueOf(mc.world.getBiomeForCoords(mc.player.getPosition()).getRegistryName()).toLowerCase(Locale.ROOT);
             int a,b;
             if(bn.contains("desert")||bn.contains("savanna")){ a=0xFFFB923C;b=0xFFFACC15; }
             else if(bn.contains("snow")||bn.contains("tundra")||bn.contains("ice")){ a=0xFFE0F2FE;b=0xFF38BDF8; }
@@ -255,8 +255,7 @@ public class GameEvents {
         if(e.getEntityLiving()!=Minecraft.getMinecraft().player) return;
         ItemStack st=e.getItem();
         if(st.getItem() instanceof ItemFood) foodUsed++;
-        else if(st.getItem() instanceof ItemPotion||st.getItem()==Items.POTION) potionsUsed++;
-        else if(st.getItem()==Items.POTION) potionsUsed++;
+        else if(st.getItem() instanceof ItemPotion) potionsUsed++;
     }
     // 1.12.2 API: fog COLOUR lives on EntityViewRenderEvent.FogColors (setRed/setGreen/setBlue),
     // while RenderFogEvent only describes fog shape/density. Using the wrong one does not compile.

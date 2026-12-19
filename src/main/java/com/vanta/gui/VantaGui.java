@@ -76,27 +76,27 @@ public class VantaGui extends GuiScreen {
         // star logo (4-point sparkle drawn with rotated squares -> use two diamonds)
         drawStar(sbX+34, sbY+34, 17, mod.accentA);
         fr.drawStringWithShadow("VANTA", sbX+60, sbY+26, 0xFFFFFF);
-        fr.drawString("v1.0.0 • 1.12.2", sbX+60, sbY+40, 0x8CA3C8);
+        fr.drawString("v1.0.0 • 1.12.2", (int)(sbX+60), (int)(sbY+40), 0x8CA3C8);
         // nav
         float navY = sbY+66;
         for(Category c : Category.values()){
             boolean sel = c==cat;
             float ry = navY;
             if(sel){ GlassRenderer.rounded(sbX+8,ry,sbW-16,34,12, withA(mod.accentA,.85f)); GlassRenderer.border(sbX+8,ry,sbW-16,34,1,0x88FFFFFF); }
-            fr.drawString(catIcon(c), sbX+22, ry+12, sel?0xFFFFFF:0x9DB4D8);
-            fr.drawString(navLabel(c), sbX+52, ry+12, sel?0xFFFFFF:0xC7D5EA);
+            fr.drawString(catIcon(c), (int)(sbX+22), (int)(ry+12), sel?0xFFFFFF:0x9DB4D8);
+            fr.drawString(navLabel(c), (int)(sbX+52), (int)(ry+12), sel?0xFFFFFF:0xC7D5EA);
             navY += 42;
         }
         // moon button bottom of sidebar
         float moonY = sbY+sbH-44;
         GlassRenderer.rounded(sbX+sbW/2-16, moonY, 32, 32, 16, 0xFF101A30);
-        fr.drawString("☾", sbX+sbW/2-5, moonY+10, 0xBFE3FF);
+        fr.drawString("☾", (int)(sbX+sbW/2-5), (int)(moonY+10), 0xBFE3FF);
         drawTopBar(px,py,pw,fr,mx,my);
         drawCenter(px,py,pw,ph,sbW,fr,mx,my);
         drawRightPanel(px,py,pw,ph,sbW,fr,mx,my);
         drawFpsPill(mc,fr,height);
         drawToasts(px,py,pw,ph,fr);
-        if(!status.isEmpty()) fr.drawString(status, px+18, py+ph-16, 0xA5F3FC);
+        if(!status.isEmpty()) fr.drawString(status, (int)(px+18), (int)(py+ph-16), 0xA5F3FC);
         GlStateManager.color(1,1,1,1);
     }
     private int withA(int rgb,float a){ int al=Math.max(0,Math.min(255,(int)(a*255))); return (al<<24)|(rgb&0xFFFFFF); }
@@ -118,8 +118,8 @@ public class VantaGui extends GuiScreen {
         float sx=x0, sy=py+14, sw=pw*0.42f;
         GlassRenderer.rounded(sx,sy,sw,34,17, withA(0x0A1226,.82f));
         GlassRenderer.border(sx,sy,sw,34,1, searching?mod.accentA:0x33607FA8);
-        fr.drawString("⌕", sx+16, sy+11, 0x8FB8FF);
-        fr.drawString(searching ? (search.isEmpty()?"Search modules…":search+"_") : (search.isEmpty()?"Search modules…":search), sx+34, sy+12, (searching||!search.isEmpty())?0xFFFFFF:0x7183A5);
+        fr.drawString("⌕", (int)(sx+16), (int)(sy+11), 0x8FB8FF);
+        fr.drawString(searching ? (search.isEmpty()?"Search modules…":search+"_") : (search.isEmpty()?"Search modules…":search), (int)(sx+34), (int)(sy+12), (searching||!search.isEmpty())?0xFFFFFF:0x7183A5);
         // round buttons: folder save minus close
         String[] icons={"▸","▣","–","✕"};
         float bx = px+pw-24-4*38;
@@ -127,7 +127,7 @@ public class VantaGui extends GuiScreen {
             float x=bx+i*38;
             GlassRenderer.rounded(x,sy,32,32,16, withA(0x0C162A,.9f));
             GlassRenderer.border(x,sy,32,32,1,0x33557FB8);
-            fr.drawString(icons[i], x+11, sy+11, i==3?0xFCA5A5:0xC7D5EA);
+            fr.drawString(icons[i], (int)(x+11), (int)(sy+11), i==3?0xFCA5A5:0xC7D5EA);
         }
     }
 
@@ -139,13 +139,13 @@ public class VantaGui extends GuiScreen {
         float hy = py+62;
         drawStar(cx+12, hy+12, 11, 0xFFFACC15==0?0:mod.accentB);
         fr.drawStringWithShadow(navLabel(cat), cx+30, hy+2, 0xFFFFFF);
-        fr.drawString(catSub(cat), cx+30, hy+16, 0x7E93B8);
+        fr.drawString(catSub(cat), (int)(cx+30), (int)(hy+16), 0x7E93B8);
         java.util.List<Module> mods = filtered();
         String cnt = mods.size()+" / "+mod.modules.byCategory(cat).size();
         float cntW = fr.getStringWidth(cnt)+24;
         GlassRenderer.rounded(cx+cw-cntW, hy, cntW, 22, 11, withA(0x0C162A,.9f));
         GlassRenderer.border(cx+cw-cntW, hy, cntW, 22, 1, 0x33557FB8);
-        fr.drawString(cnt, cx+cw-cntW+12, hy+7, 0xC7D5EA);
+        fr.drawString(cnt, (int)(cx+cw-cntW+12), (int)(hy+7), 0xC7D5EA);
         // 2-column cards
         float cardW=(cw-12)/2, cardH=54, gap=10;
         float listY=hy+34, listH=py+ph-listY-14;
@@ -159,18 +159,18 @@ public class VantaGui extends GuiScreen {
                 GlassRenderer.border(cx,yy,cardW,cardH,1, sel?mod.accentA:0x2A4A73);
                 // icon tile: gradient night thumb for hero modules, glyph tile otherwise
                 drawCardIcon(cx+8,yy+8,38,38,m);
-                fr.drawString(m.name, cx+56, yy+11, 0xF2F7FF);
+                fr.drawString(m.name, (int)(cx+56), (int)(yy+11), 0xF2F7FF);
                 String d=m.desc; if(fr.getStringWidth(d)>cardW-118) d=fr.trimStringToWidth(d,(int)(cardW-118))+"…";
-                fr.drawString(d, cx+56, yy+27, 0x7E93B8);
+                fr.drawString(d, (int)(cx+56), (int)(yy+27), 0x7E93B8);
                 // blue switch
                 float swx=cx+cardW-48, swy=yy+cardH/2-10;
                 GlassRenderer.rounded(swx,swy,40,20,10, m.enabled?0xFF2F7DFF:0xFF2A3852);
                 GlassRenderer.rounded(swx+(m.enabled?22:3),swy+3,14,14,7,0xFFFFFFFF);
-                if(sel) fr.drawString("›", cx+cardW-12, yy+8, 0x8FB8FF);
+                if(sel) fr.drawString("›", (int)(cx+cardW-12), (int)(yy+8), 0x8FB8FF);
             }
             yy+=cardH+gap;
         }
-        if(mods.isEmpty()) fr.drawString("Nothing found. Try another query.", cx+8, listY+12, 0x7E93B8);
+        if(mods.isEmpty()) fr.drawString("Nothing found. Try another query.", (int)(cx+8), (int)(listY+12), 0x7E93B8);
     }
 
     private void drawCardIcon(float x,float y,float w,float h,Module m){
@@ -183,7 +183,7 @@ public class VantaGui extends GuiScreen {
         // glyph centred via font width
         String g=m.icon; if(g.length()>3) g=g.substring(0,2);
         int tw=fontRenderer.getStringWidth(g);
-        fontRenderer.drawString(g, x+(w-tw)/2, y+h/2-4, 0xFFFFFF);
+        fontRenderer.drawString(g, (int)(x+(w-tw)/2), (int)(y+h/2-4), 0xFFFFFF);
     }
 
     private void drawRightPanel(float px,float py,float pw,float ph,float sbW,FontRenderer fr,int mx,int my){
@@ -196,15 +196,15 @@ public class VantaGui extends GuiScreen {
         drawNightImage(rx+10, ry+10, rw-20, imgH, selected);
         if(selected==null){
             fr.drawStringWithShadow(cat.title, rx+16, ry+imgH+30, 0xFFFFFF);
-            fr.drawString("Select a module card", rx+16, ry+imgH+48, 0x8CA3C8);
-            fr.drawString("to preview and tune it here.", rx+16, ry+imgH+62, 0x8CA3C8);
+            fr.drawString("Select a module card", (int)(rx+16), (int)(ry+imgH+48), 0x8CA3C8);
+            fr.drawString("to preview and tune it here.", (int)(rx+16), (int)(ry+imgH+62), 0x8CA3C8);
             drawLiveData(rx+16, ry+imgH+86, rw-32, fr);
             return;
         }
         Module m=selected;
         fr.drawStringWithShadow(m.name, rx+16, ry+imgH+24, 0xFFFFFF);
         String d=m.desc; if(fr.getStringWidth(d)>rw-32) d=fr.trimStringToWidth(d,(int)(rw-36))+"…";
-        fr.drawString(d, rx+16, ry+imgH+40, 0x8CA3C8);
+        fr.drawString(d, (int)(rx+16), (int)(ry+imgH+40), 0x8CA3C8);
         // settings rows (sliders / switches / mode pills / colour dots), scrollable
         float sy = ry+imgH+62;
         float avail = rh - imgH - 62 - 52; // leave room for Apply
@@ -215,12 +215,12 @@ public class VantaGui extends GuiScreen {
             if(y2>=sy-4) drawSettingRow(rx+16, y2, rw-32, m, st, fr);
             row++;
         }
-        if((row)*26 - settingsScroll > avail) fr.drawString("scroll here for more ↓", rx+16, sy+avail-2, 0x5F7BA3);
+        if((row)*26 - settingsScroll > avail) fr.drawString("scroll here for more ↓", (int)(rx+16), (int)(sy+avail-2), 0x5F7BA3);
         // colour dots quick row for first colour setting (like reference)
         ColorSetting cs=firstColor(m);
         if(cs!=null){
             float cy2 = sy+avail+2;
-            fr.drawString("Цвет", rx+16, cy2+4, 0xC7D5EA);
+            fr.drawString("Цвет", (int)(rx+16), (int)(cy2+4), 0xC7D5EA);
             int[] dots={0x2F7DFF,0xA855F7,0xF9A8D4,0x22D3EE,0xFACC15,0x4ADE80};
             float dx=rx+70;
             for(int dc: dots){
@@ -235,7 +235,7 @@ public class VantaGui extends GuiScreen {
         GlassRenderer.rounded(rx+16, ay, rw-32, 28, 14, 0x00000000);
         GlassRenderer.border(rx+16, ay, rw-32, 28, 1, 0x66BFE3FF);
         String ap="✦  " + (m.enabled?"Применить":"Включить");
-        fr.drawString(ap, rx+(rw-fr.getStringWidth(ap))/2, ay+10, 0xFFFFFF);
+        fr.drawString(ap, (int)(rx+(rw-fr.getStringWidth(ap))/2), (int)(ay+10), 0xFFFFFF);
         // bind hint under apply handled in status line of main window
     }
     private ColorSetting firstColor(Module m){ for(Setting s:m.settings) if(s instanceof ColorSetting) return (ColorSetting)s; return null; }
@@ -266,7 +266,7 @@ public class VantaGui extends GuiScreen {
         GL11.glVertex2f(cx-6,cy-9); GL11.glVertex2f(cx+10,cy); GL11.glVertex2f(cx-6,cy+9);
         GL11.glEnd();
         // live tag when a real preview exists
-        if(m!=null){ fr.drawString("PREVIEW", x+8, y+h-14, 0x9FC8FF); }
+        if(m!=null){ fontRenderer.drawString("PREVIEW", (int)(x+8), (int)(y+h-14), 0x9FC8FF); }
     }
 
     private void drawLiveData(float x,float y,float w,FontRenderer fr){
@@ -274,11 +274,11 @@ public class VantaGui extends GuiScreen {
         String s;
         try{ s = com.vanta.util.Diagnostics.fpsText()+" · "+com.vanta.util.Diagnostics.pingText(); }
         catch(Exception e){ s="—"; }
-        fr.drawString(fr.trimStringToWidth(s,(int)w), x, y, 0xA5F3FC);
+        fr.drawString(fr.trimStringToWidth(s,(int)w), (int)(x), (int)(y), 0xA5F3FC);
     }
 
     private void drawSettingRow(float x,float y,float w,Module m,Setting st,FontRenderer fr){
-        fr.drawString(st.name, x, y+3, 0xDCE8F8);
+        fr.drawString(st.name, (int)(x), (int)(y+3), 0xDCE8F8);
         if(st instanceof BoolSetting){
             BoolSetting b=(BoolSetting)st; float swx=x+w-44;
             GlassRenderer.rounded(swx,y,40,20,10, b.value?0xFF2F7DFF:0xFF2A3852);
@@ -290,17 +290,17 @@ public class VantaGui extends GuiScreen {
             GlassRenderer.rounded(bx,y+6,bw*Math.max(0.03f,f),6,3,0xFF2F7DFF);
             GlassRenderer.rounded(bx+bw*Math.max(0.03f,f)-5,y+2,14,14,7,0xFFFFFFFF);
             String v= (n.max<=2? String.format(Locale.ROOT,"%.0f%%",(n.value-n.min)/(n.max-n.min)*100) : String.format(Locale.ROOT,"%.1f",n.value));
-            fr.drawString(v, x+w-28, y+3, 0xFFFFFF);
+            fr.drawString(v, (int)(x+w-28), (int)(y+3), 0xFFFFFF);
         } else if(st instanceof ModeSetting){
             ModeSetting mo=(ModeSetting)st;
             GlassRenderer.rounded(x+w-118,y,112,20,10,0xFF101E38);
             GlassRenderer.border(x+w-118,y,112,20,1,0x33557FB8);
-            fr.drawString(mo.value+" ›", x+w-110, y+6, 0xE2E8F0);
+            fr.drawString(mo.value+" ›", (int)(x+w-110), (int)(y+6), 0xE2E8F0);
         } else if(st instanceof ColorSetting){
             ColorSetting c=(ColorSetting)st;
             GlassRenderer.rounded(x+w-52,y,44,20,10,0xFF000000|(c.value&0xFFFFFF));
             GlassRenderer.border(x+w-52,y,44,20,1,0x88FFFFFF);
-            fr.drawString(c.hex(), x+w-46, y+6, 0xFFFFFF);
+            fr.drawString(c.hex(), (int)(x+w-46), (int)(y+6), 0xFFFFFF);
         }
     }
 
@@ -311,7 +311,7 @@ public class VantaGui extends GuiScreen {
         GlassRenderer.border(x,y,104,30,1,0x33557FB8);
         // bars icon
         GlassRenderer.rect(x+12,y+18,4,7,0xFF2F7DFF); GlassRenderer.rect(x+19,y+13,4,12,0xFF2F7DFF); GlassRenderer.rect(x+26,y+8,4,17,0xFF7DD3FC);
-        fr.drawString("FPS: "+mc.getDebugFPS(), x+38, y+11, 0xFFFFFF);
+        fr.drawString("FPS: "+mc.getDebugFPS(), (int)(x+38), (int)(y+11), 0xFFFFFF);
     }
     private void drawToasts(float px,float py,float pw,float ph,FontRenderer fr){
         float ty = height-54;
@@ -321,9 +321,9 @@ public class VantaGui extends GuiScreen {
             GlassRenderer.rounded(14,ty,tw,32,16, withA(0x070B18,.92f));
             GlassRenderer.border(14,ty,tw,32,1,0x33557FB8);
             GlassRenderer.rounded(22,ty+8,16,16,8,0xFF1D4ED8);
-            fr.drawString("i", 22+6, ty+12, 0xFFFFFF);
-            fr.drawString(fr.trimStringToWidth(txt,(int)(tw-56)), 46, ty+12, 0xE8F1FF);
-            fr.drawString("✕", 14+tw-18, ty+12, 0x8CA3C8);
+            fr.drawString("i", (int)(22+6), (int)(ty+12), 0xFFFFFF);
+            fr.drawString(fr.trimStringToWidth(txt,(int)(tw-56)), (int)(46), (int)(ty+12), 0xE8F1FF);
+            fr.drawString("✕", (int)(14+tw-18), (int)(ty+12), 0x8CA3C8);
             ty-=38;
         }
     }

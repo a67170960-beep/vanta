@@ -45,7 +45,7 @@ public class HudRenderer {
         Minecraft mc=Minecraft.getMinecraft();
         String t=mc.getDebugFPS()+" FPS";
         chip(x,y,86,20,0xAA0B1226);
-        fr.drawString(t,x+8,y+6,0xFFFFFF);
+        fr.drawString(t, (int)(x+8), (int)(y+6), 0xFFFFFF);
         if(graph){
             float[] hist=com.vanta.events.GameEvents.fpsHistory();
             if(hist!=null&&hist.length>1){
@@ -59,12 +59,12 @@ public class HudRenderer {
         Module m=mod.modules.byId("coordinates");
         Minecraft mc=Minecraft.getMinecraft();
         String s=String.format(Locale.ROOT,"XYZ %.0f / %.0f / %.0f",mc.player.posX,mc.player.posY,mc.player.posZ);
-        chip(10,54,180,20,0xAA0B1226); fr.drawString(s,18,60,0xE2E8F0);
+        chip(10,54,180,20,0xAA0B1226); fr.drawString(s, (int)(18), (int)(60), 0xE2E8F0);
         if(m.boolVal("Biome",true)){
-            String b="—"; try{ b=mc.world.getBiomeForCoords(mc.player.getPosition()).getBiomeName(); }catch(Exception ignored){}
-            fr.drawString(b,18,78,0x94A3B8);
+            String b="—"; try{ b=String.valueOf(mc.world.getBiomeForCoords(mc.player.getPosition()).getRegistryName()); }catch(Exception ignored){}
+            fr.drawString(b, (int)(18), (int)(78), 0x94A3B8);
         }
-        if(m.boolVal("Direction",true)) fr.drawString(dirName(mc.player.rotationYaw),18,90,0x94A3B8);
+        if(m.boolVal("Direction",true)) fr.drawString(dirName(mc.player.rotationYaw), (int)(18), (int)(90), 0x94A3B8);
     }
     private static String dirName(float yaw){
         yaw=((yaw%360)+360)%360;
@@ -80,12 +80,12 @@ public class HudRenderer {
         tile(fr,x+36,y+34,"D",Keyboard.isKeyDown(Keyboard.KEY_D),mod);
         Module m=mod.modules.byId("keystrokes");
         if(m.boolVal("CPS",true)){
-            fr.drawString("LMB "+com.vanta.events.GameEvents.cpsL+"  RMB "+com.vanta.events.GameEvents.cpsR, x-6,y-12,0xA5F3FC);
+            fr.drawString("LMB "+com.vanta.events.GameEvents.cpsL+"  RMB "+com.vanta.events.GameEvents.cpsR, (int)(x-6), (int)(y-12), 0xA5F3FC);
         }
     }
     private static void tile(FontRenderer fr,float x,float y,String s,boolean down,Vanta mod){
         GlassRenderer.rounded(x,y,32,32,7,down?mod.accentA:0xAA1E293B);
-        fr.drawString(s,x+11,y+11,0xFFFFFF);
+        fr.drawString(s, (int)(x+11), (int)(y+11), 0xFFFFFF);
     }
     private static void drawCrosshair(Vanta mod,ScaledResolution sr){
         Module m=mod.modules.byId("custom_crosshair");
@@ -112,8 +112,8 @@ public class HudRenderer {
             if(st!=null&&!st.isEmpty()){
                 float pct=st.getMaxDamage()>0? (1f-(float)st.getItemDamage()/st.getMaxDamage()):1f;
                 GlassRenderer.rounded(x+4,yy+4,102*pct,8,4,mod.modules.byId("armor_hud").colorVal("Bar color",0x38BDF8)|0xFF000000);
-                fr.drawString(labels[i]+" "+(int)(pct*100)+"%",x+6,yy+4,0xFFFFFF);
-            } else fr.drawString(labels[i]+" —",x+6,yy+4,0x64748B);
+                fr.drawString(labels[i]+" "+(int)(pct*100)+"%", (int)(x+6), (int)(yy+4), 0xFFFFFF);
+            } else fr.drawString(labels[i]+" —", (int)(x+6), (int)(yy+4), 0x64748B);
         }
     }
     private static void drawHotbarHint(Vanta mod,FontRenderer fr,int W,int H){
@@ -127,19 +127,19 @@ public class HudRenderer {
     private static void drawClock(Vanta mod,FontRenderer fr,int W,int H){
         java.text.SimpleDateFormat fmt=new java.text.SimpleDateFormat("HH:mm:ss");
         String s=fmt.format(new java.util.Date());
-        chip(W-96,10,86,20,0xAA0B1226); fr.drawString(s,W-84,16,0xFFFFFF);
+        chip(W-96,10,86,20,0xAA0B1226); fr.drawString(s, (int)(W-84), (int)(16), 0xFFFFFF);
     }
     private static void drawMovement(Vanta mod,FontRenderer fr,int W,int H){
         Minecraft mc=Minecraft.getMinecraft();
         String s=(mc.player.isSprinting()?"SPRINT ":mc.player.isSneaking()?"SNEAK ":"WALK ")+(mc.player.onGround?"· ground":"· air");
-        chip(10,H-64,150,20,0xAA0B1226); fr.drawString(s,18,H-58,0xE2E8F0);
+        chip(10,H-64,150,20,0xAA0B1226); fr.drawString(s, (int)(18), (int)(H-58), 0xE2E8F0);
     }
     private static void drawEffects(Vanta mod,FontRenderer fr,int W,int H){
         Minecraft mc=Minecraft.getMinecraft();
         float y=110; int shown=0;
         for(net.minecraft.potion.PotionEffect e: mc.player.getActivePotionEffects()){
             String name=e.getPotion().getName()+" "+(e.getDuration()/20)+"s";
-            chip(W-170,y,160,16,0x9910202E); fr.drawString(name,W-162,y+4,0xE2E8F0);
+            chip(W-170,y,160,16,0x9910202E); fr.drawString(name, (int)(W-162), (int)(y+4), 0xE2E8F0);
             y+=20; shown++;
             if(shown>6) break;
         }
@@ -148,7 +148,7 @@ public class HudRenderer {
         int c=com.vanta.events.GameEvents.combo;
         if(c<2) return;
         String s=c+" COMBO";
-        fr.drawString(s,W/2f-30,H/2f+40,mod.modules.byId("combo_counter").colorVal("Color",0xFACC15)|0xFF000000);
+        fr.drawString(s, (int)(W/2f-30), (int)(H/2f+40), mod.modules.byId("combo_counter").colorVal("Color",0xFACC15)|0xFF000000);
     }
     private static void drawWeapon(Vanta mod,FontRenderer fr,int W,int H){
         ItemStack st=Minecraft.getMinecraft().player.getHeldItemMainhand();
@@ -158,20 +158,20 @@ public class HudRenderer {
         int col=pct<warn?0xFFF87171:0xFF4ADE80;
         chip(W/2f-60,H-52,120,16,0x9910202E);
         GlassRenderer.rounded(W/2f-56,H-48,112*pct,8,4,col);
-        fr.drawString(st.getDisplayName()+" "+(int)(pct*100)+"%",W/2f-56,H-62,0xFFFFFF);
+        fr.drawString(st.getDisplayName()+" "+(int)(pct*100)+"%", (int)(W/2f-56), (int)(H-62), 0xFFFFFF);
     }
     private static void drawConsumables(Vanta mod,FontRenderer fr,int W,int H){
-        fr.drawString("Food used: "+com.vanta.events.GameEvents.foodUsed+" · Potions: "+com.vanta.events.GameEvents.potionsUsed,10,H-44,0xCBD5E1);
+        fr.drawString("Food used: "+com.vanta.events.GameEvents.foodUsed+" · Potions: "+com.vanta.events.GameEvents.potionsUsed, (int)(10), (int)(H-44), 0xCBD5E1);
     }
     private static void drawShowcase(Vanta mod,FontRenderer fr,int W,int H,Minecraft mc){
         ItemStack st=mc.player.getHeldItemMainhand();
         if(st==null||st.isEmpty()) return;
         String name=st.getDisplayName();
         chip(W-220,120,210,34,0xCC0B1226);
-        fr.drawString(name,W-210,128,0xFFFFFF);
+        fr.drawString(name, (int)(W-210), (int)(128), 0xFFFFFF);
         if(mod.modules.byId("item_showcase").boolVal("Enchants",true)){
             int n=net.minecraft.enchantment.EnchantmentHelper.getEnchantments(st).size();
-            if(n>0) fr.drawString(n+" enchantments",W-210,140,0xA78BFA);
+            if(n>0) fr.drawString(n+" enchantments", (int)(W-210), (int)(140), 0xA78BFA);
         }
         if(mod.modules.byId("enchant_glow").enabled){
             GlassRenderer.border(W-220,120,210,34,1,0x66A78BFA);
@@ -181,18 +181,18 @@ public class HudRenderer {
         net.minecraft.util.math.RayTraceResult r=mc.objectMouseOver;
         if(r==null||r.typeOfHit!=net.minecraft.util.math.RayTraceResult.Type.BLOCK||r.getBlockPos()==null) return;
         net.minecraft.block.Block b=mc.world.getBlockState(r.getBlockPos()).getBlock();
-        String name=b.getUnlocalizedName();
-        chip(10,H-120,200,20,0xAA0B1226); fr.drawString(name,18,H-114,0xE2E8F0);
+        String name=String.valueOf(b.getRegistryName());
+        chip(10,H-120,200,20,0xAA0B1226); fr.drawString(name, (int)(18), (int)(H-114), 0xE2E8F0);
     }
     private static void drawSession(Vanta mod,FontRenderer fr,int W,int H){
         long sec=(System.currentTimeMillis()-com.vanta.events.GameEvents.sessionStart)/1000;
         chip(W-170,34,160,20,0xAA0B1226);
-        fr.drawString(String.format(Locale.ROOT,"Session %d:%02d",sec/60,sec%60),W-160,40,0xFFFFFF);
+        fr.drawString(String.format(Locale.ROOT,"Session %d:%02d",sec/60,sec%60), (int)(W-160), (int)(40), 0xFFFFFF);
     }
     private static void drawCompass(Vanta mod,FontRenderer fr,int W,int H,Minecraft mc){
         float yaw=((mc.player.rotationYaw%360)+360)%360;
         chip(W/2f-110,8,220,18,0xAA0B1226);
-        fr.drawString(dirName(yaw)+"  "+(int)yaw+"°",W/2f-28,14,0xFFFFFF);
+        fr.drawString(dirName(yaw)+"  "+(int)yaw+"°", (int)(W/2f-28), (int)(14), 0xFFFFFF);
     }
     private static void drawCinematic(Vanta mod,ScaledResolution sr,int W,int H){
         Module m=mod.modules.byId("cinematic_edges");
